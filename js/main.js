@@ -145,6 +145,51 @@ document.querySelectorAll('.planner-form, #tripPlannerForm').forEach(form => {
   render();
 })();
 
+// Popular packages: seamless horizontal scroll
+(function popularPackagesMarquee() {
+  const scroller = document.getElementById('pkgMarquee');
+  if (!scroller) return;
+  const track = scroller.querySelector('.pkg-marquee-track');
+  if (!track) return;
+  track.innerHTML = track.innerHTML + track.innerHTML;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  track.classList.add('is-ready');
+  scroller.addEventListener('touchstart', () => scroller.classList.add('paused'), { passive: true });
+  scroller.addEventListener('touchend', () => scroller.classList.remove('paused'));
+  scroller.addEventListener('touchcancel', () => scroller.classList.remove('paused'));
+})();
+
+// Google review screenshots: seamless column scroll, pause on hover/touch
+(function reviewsMarquee() {
+  const cols = document.querySelectorAll('.reviews-col');
+  if (!cols.length) return;
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const isMobile = window.matchMedia('(max-width: 768px)').matches;
+  if (isMobile && cols.length > 1) {
+    const first = cols[0].querySelector('.reviews-col-track');
+    cols.forEach((col, i) => {
+      if (i === 0) return;
+      col.querySelectorAll('img').forEach((img) => first.appendChild(img.cloneNode(true)));
+    });
+  }
+
+  cols.forEach((col) => {
+    const track = col.querySelector('.reviews-col-track');
+    if (!track) return;
+    track.innerHTML = track.innerHTML + track.innerHTML;
+    if (reduce) return;
+    const seconds = col.dataset.speed || '45';
+    track.style.animationDuration = seconds + 's';
+    track.classList.add('is-ready');
+
+    col.addEventListener('touchstart', () => col.classList.add('paused'), { passive: true });
+    col.addEventListener('touchend', () => col.classList.remove('paused'));
+    col.addEventListener('touchcancel', () => col.classList.remove('paused'));
+  });
+})();
+
 // Soft rise-in for cards as they enter the viewport
 (function scrollReveal() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

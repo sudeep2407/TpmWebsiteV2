@@ -1,12 +1,29 @@
-// Mobile nav toggle
-const navToggle = document.getElementById('navToggle');
-const nav = document.getElementById('nav');
+// Mobile nav toggle — re-bound after shared header is injected
+function initNav() {
+  const navToggle = document.getElementById('navToggle');
+  const nav = document.getElementById('nav');
 
-if (navToggle && nav) {
-  navToggle.addEventListener('click', () => {
-    nav.classList.toggle('open');
+  if (navToggle && nav && !navToggle.dataset.bound) {
+    navToggle.dataset.bound = '1';
+    navToggle.addEventListener('click', () => {
+      nav.classList.toggle('open');
+    });
+  }
+
+  document.querySelectorAll('.nav-link, .dropdown a').forEach(link => {
+    if (link.dataset.navBound) return;
+    link.dataset.navBound = '1';
+    link.addEventListener('click', () => {
+      const current = document.getElementById('nav');
+      if (current && current.classList.contains('open')) {
+        current.classList.remove('open');
+      }
+    });
   });
 }
+
+initNav();
+document.addEventListener('layout:ready', initNav);
 
 // Header scroll effect
 window.addEventListener('scroll', () => {
@@ -18,15 +35,6 @@ window.addEventListener('scroll', () => {
       header.classList.remove('scrolled');
     }
   }
-});
-
-// Close mobile nav when clicking a link
-document.querySelectorAll('.nav-link, .dropdown a').forEach(link => {
-  link.addEventListener('click', () => {
-    if (nav && nav.classList.contains('open')) {
-      nav.classList.remove('open');
-    }
-  });
 });
 
 // Trip planner form → WhatsApp hand-off (ready for backend later)
@@ -145,18 +153,172 @@ document.querySelectorAll('.planner-form, #tripPlannerForm').forEach(form => {
   render();
 })();
 
-// Popular packages: seamless horizontal scroll
+// Homepage hero photo fade — gallery images, shuffled, every 2 seconds
+(function heroCarousel() {
+  const wrap = document.getElementById('heroSlides');
+  const dotsWrap = document.getElementById('heroDots');
+  if (!wrap || !dotsWrap) return;
+  const slides = Array.from(wrap.querySelectorAll('.hero-slide'));
+  if (slides.length < 2) return;
+  for (let n = slides.length - 1; n > 0; n--) {
+    const j = Math.floor(Math.random() * (n + 1));
+    [slides[n], slides[j]] = [slides[j], slides[n]];
+  }
+  slides.forEach((slide, n) => {
+    slide.classList.toggle('is-active', n === 0);
+    wrap.appendChild(slide);
+  });
+  let i = 0;
+  slides.forEach((_, n) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Show photo ' + (n + 1));
+    if (n === 0) b.classList.add('is-active');
+    b.addEventListener('click', () => go(n));
+    dotsWrap.appendChild(b);
+  });
+  function go(n) {
+    slides[i].classList.remove('is-active');
+    dotsWrap.children[i].classList.remove('is-active');
+    i = (n + slides.length) % slides.length;
+    slides[i].classList.add('is-active');
+    dotsWrap.children[i].classList.add('is-active');
+  }
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let timer = setInterval(() => go(i + 1), 2000);
+  const hero = document.querySelector('.hero');
+  hero.addEventListener('mouseenter', () => clearInterval(timer));
+  hero.addEventListener('mouseleave', () => {
+    clearInterval(timer);
+    timer = setInterval(() => go(i + 1), 2000);
+  });
+})();
+
+// Popular packages: auto-scroll, plus drag, wheel, and arrows
 (function popularPackagesMarquee() {
   const scroller = document.getElementById('pkgMarquee');
   if (!scroller) return;
   const track = scroller.querySelector('.pkg-marquee-track');
   if (!track) return;
   track.innerHTML = track.innerHTML + track.innerHTML;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   track.classList.add('is-ready');
-  scroller.addEventListener('touchstart', () => scroller.classList.add('paused'), { passive: true });
-  scroller.addEventListener('touchend', () => scroller.classList.remove('paused'));
-  scroller.addEventListener('touchcancel', () => scroller.classList.remove('paused'));
+
+  let offset = 0;
+  let paused = false;
+  let dragging = false;
+  let startX = 0;
+  let startOffset = 0;
+  let moved = 0;
+  let half = 0;
+  let resumeTimer;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function measure() {
+    half = track.scrollWidth / 2;
+  }
+  function normalize() {
+    if (!half) return;
+    while (offset <= -half) offset += half;
+    while (offset > 0) offset -= half;
+  }
+  function paint() {
+    normalize();
+    track.style.transform = 'translateX(' + offset + 'px)';
+  }
+  function pauseSoon() {
+    paused = true;
+    clearTimeout(resumeTimer);
+    resumeTimer = setTimeout(() => { paused = false; }, 1400);
+  }
+  function nudge(px) {
+    offset += px;
+    paint();
+    pauseSoon();
+  }
+
+  measure();
+  window.addEventListener('resize', measure);
+  paint();
+
+  if (!reduce) {
+    function loop() {
+      if (!paused && !dragging && half) {
+        offset -= 0.55;
+        paint();
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  scroller.addEventListener('mouseenter', () => { paused = true; });
+  scroller.addEventListener('mouseleave', () => { if (!dragging) paused = false; });
+  scroller.addEventListener('wheel', (e) => {
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (!delta) return;
+    e.preventDefault();
+    nudge(-delta);
+  }, { passive: false });
+
+  let dragArmed = false;
+  let pressTarget = null;
+
+  scroller.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    dragging = false;
+    dragArmed = true;
+    paused = true;
+    moved = 0;
+    startX = e.clientX;
+    startOffset = offset;
+    pressTarget = e.target.closest('a.pkg-scroll-card');
+  });
+  scroller.addEventListener('pointermove', (e) => {
+    if (!dragArmed) return;
+    moved = e.clientX - startX;
+    if (!dragging && Math.abs(moved) > 8) {
+      dragging = true;
+      scroller.classList.add('is-dragging');
+    }
+    if (!dragging) return;
+    offset = startOffset + moved;
+    paint();
+  });
+  function endDrag(e) {
+    if (!dragArmed) return;
+    const wasDrag = dragging;
+    const card = pressTarget;
+    dragArmed = false;
+    dragging = false;
+    scroller.classList.remove('is-dragging');
+    if (wasDrag) {
+      pauseSoon();
+      return;
+    }
+    if (card && card.href) {
+      window.location.href = card.href;
+    }
+    paused = false;
+  }
+  scroller.addEventListener('pointerup', endDrag);
+  scroller.addEventListener('pointercancel', () => {
+    dragArmed = false;
+    dragging = false;
+    scroller.classList.remove('is-dragging');
+    paused = false;
+  });
+  scroller.addEventListener('click', (e) => {
+    if (Math.abs(moved) > 8) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+
+  const wrap = scroller.closest('.pkg-marquee-wrap');
+  if (wrap) {
+    wrap.querySelector('.pkg-arrow-prev')?.addEventListener('click', () => nudge(320));
+    wrap.querySelector('.pkg-arrow-next')?.addEventListener('click', () => nudge(-320));
+  }
 })();
 
 // Google review screenshots: seamless column scroll, pause on hover/touch

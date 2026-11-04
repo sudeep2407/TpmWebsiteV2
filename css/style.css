@@ -63,6 +63,42 @@ img {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
 
+.header-contacts {
+  background: var(--primary);
+  color: #fff;
+}
+
+.header-contacts-inner {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  gap: 22px;
+  min-height: 36px;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.header-contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.header-contact i.fa-whatsapp {
+  color: #25D366;
+  font-size: 1rem;
+}
+
+.header-contact i.fa-phone {
+  font-size: 0.8rem;
+}
+
+.header-contact:hover {
+  color: var(--accent);
+}
+
 .header-inner {
   display: flex;
   align-items: center;
@@ -1062,6 +1098,10 @@ img {
 
   .nav-toggle {
     display: flex;
+  }
+
+  .header-contacts {
+    display: none;
   }
 
   .logo-img {
@@ -2170,6 +2210,7 @@ a.content-card {
   overflow: hidden;
   margin-top: 8px;
   cursor: grab;
+  touch-action: pan-y;
 }
 
 .pkg-marquee.is-dragging {
@@ -2211,7 +2252,7 @@ a.content-card {
 }
 
 .pkg-scroll-img {
-  height: 238px;
+  height: 500px;
   background-size: cover;
   background-position: center;
   transition: transform 0.65s cubic-bezier(.22, 1, .36, 1);
@@ -2248,14 +2289,14 @@ a.content-card {
     flex-basis: 322px;
   }
   .pkg-scroll-img {
-    height: 196px;
+    height: 300px;
   }
 }
 
 /* Destination hub: packages shortcut under the header */
 .dest-pkg-float {
   position: fixed;
-  top: 108px;
+  top: 148px;
   left: 50%;
   z-index: 990;
   display: inline-flex;

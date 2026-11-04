@@ -37,6 +37,16 @@ window.addEventListener('scroll', () => {
   }
 });
 
+function trackWhatsAppClick() {
+  if (typeof gtag === 'function') {
+    gtag('event', 'conversion', {
+      'send_to': 'AW-18539579096/_Gw1CMDNkqsdENiNrohF',
+      'value': 1.0,
+      'currency': 'INR'
+    });
+  }
+}
+
 // Trip planner form → WhatsApp hand-off (ready for backend later)
 function handlePlanner(e) {
   e.preventDefault();
@@ -55,6 +65,7 @@ function handlePlanner(e) {
   if (notes) msg += ` Special requirements: ${notes}.`;
 
   const phone = '919147413941';
+  trackWhatsAppClick();
   window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
 }
 
@@ -272,6 +283,9 @@ document.querySelectorAll('.planner-form, #tripPlannerForm').forEach(form => {
     startX = e.clientX;
     startOffset = offset;
     pressTarget = e.target.closest('a.pkg-scroll-card');
+    if (e.pointerType === 'touch') {
+      scroller.setPointerCapture(e.pointerId);
+    }
   });
   scroller.addEventListener('pointermove', (e) => {
     if (!dragArmed) return;
@@ -281,9 +295,10 @@ document.querySelectorAll('.planner-form, #tripPlannerForm').forEach(form => {
       scroller.classList.add('is-dragging');
     }
     if (!dragging) return;
+    if (e.cancelable) e.preventDefault();
     offset = startOffset + moved;
     paint();
-  });
+  }, { passive: false });
   function endDrag(e) {
     if (!dragArmed) return;
     const wasDrag = dragging;

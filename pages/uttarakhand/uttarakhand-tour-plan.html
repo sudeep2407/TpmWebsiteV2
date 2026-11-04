@@ -105,6 +105,23 @@
 <body>
   <div id="site-header">
 <header class="header" id="header">
+  <div class="header-contacts">
+    <div class="container header-contacts-inner">
+      <a href="https://wa.me/919147413941?text=Hi%20The%20Pine%20Mist%2C%20I%20want%20to%20plan%20a%20trip" class="header-contact" target="_blank" rel="noopener" onclick="trackWhatsAppClick()">
+        <i class="fab fa-whatsapp"></i>
+        <span>+91 9147413941</span>
+      </a>
+      <a href="tel:+919147413942" class="header-contact" onclick="trackWhatsAppClick()">
+        <i class="fas fa-phone"></i>
+        <span>Kolkata Office: +91 9147413942</span>
+      </a>
+      <a href="tel:+919015570916" class="header-contact" onclick="trackWhatsAppClick()">
+        <i class="fas fa-phone"></i>
+        <span>Delhi Office: +91 9015570916</span>
+      </a>
+    </div>
+  </div>
+
     <div class="container header-inner">
       <a href="../../index.html" class="logo"><img src="../../images/logo.png" alt="" class="logo-img"><span class="logo-text">The Pine Mist</span></a>
       <nav class="nav" id="nav">
@@ -262,7 +279,7 @@
         <p>Share Garhwal or Kumaon, and whether you land at Jolly Grant or Haridwar. We’ll shape one circuit, not six hotels.</p>
         <div class="final-cta-buttons">
           <a href="../common/plan-your-trip.html" class="btn btn-primary">Get a Customized Itinerary</a>
-          <a href="https://wa.me/919147413941?text=Hi%20The%20Pine%20Mist%2C%20I%20want%20help%20planning%20a%20Uttarakhand%20circuit" class="btn btn-whatsapp" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp Us</a>
+          <a href="https://wa.me/919147413941?text=Hi%20The%20Pine%20Mist%2C%20I%20want%20help%20planning%20a%20Uttarakhand%20circuit" class="btn btn-whatsapp" target="_blank" rel="noopener" onclick="trackWhatsAppClick()"><i class="fab fa-whatsapp"></i> WhatsApp Us</a>
         </div>
       </div>
     </div>
@@ -314,8 +331,8 @@
     </div>
   </footer>
 
-  <a href="https://wa.me/919147413941?text=Hi%20The%20Pine%20Mist%2C%20I%20want%20to%20plan%20a%20trip" class="floating-whatsapp" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
-  <div class="mobile-sticky-bar"><a href="tel:+919147413942"><i class="fas fa-phone"></i> Call</a><a href="https://wa.me/919147413941" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a><a href="../common/plan-your-trip.html"><i class="fas fa-map"></i> Plan Trip</a></div>
+  <a href="https://wa.me/919147413941?text=Hi%20The%20Pine%20Mist%2C%20I%20want%20to%20plan%20a%20trip" class="floating-whatsapp" target="_blank" rel="noopener" aria-label="WhatsApp" onclick="trackWhatsAppClick()"><i class="fab fa-whatsapp"></i></a>
+  <div class="mobile-sticky-bar"><a href="tel:+919147413942" onclick="trackWhatsAppClick()"><i class="fas fa-phone"></i> Call</a><a href="https://wa.me/919147413941" target="_blank" onclick="trackWhatsAppClick()"><i class="fab fa-whatsapp"></i> WhatsApp</a><a href="../common/plan-your-trip.html"><i class="fas fa-map"></i> Plan Trip</a></div>
 </div>
   <script src="../../js/layout.js"></script>
   <script src="../../js/main.js"></script>
